@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Moonledger · 会话用量</title>
+<style>
+*{box-sizing:border-box}body{--accent:#a0ebd4;margin:0;background:radial-gradient(ellipse at 80% -20%,#254149,transparent 60%),#111621;color:#edf1ff;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+main{max-width:1000px;margin:auto;padding:36px 24px}header,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #394152;padding-bottom:20px}strong{font:600 22px Georgia;color:var(--accent)}
+small,p,footer{color:#b9c4d5}h1{font-size:clamp(26px,4vw,38px);margin:36px 0 0}p{margin:6px 0 20px}
+section{background:#1c2433;border:1px solid #3a4558;border-radius:18px;padding:22px;margin:18px 0}
+button,input,textarea{font:inherit;color:inherit}button,::file-selector-button{background:#303d53;color:#edf1ff;border:1px solid #55647a;border-radius:9px;padding:9px 15px;cursor:pointer;margin-right:5px}
+button:disabled{opacity:.48;cursor:default}button:hover:enabled{border-color:var(--accent)}#run{background:var(--accent);color:#111621;font-weight:700}input{max-width:100%;display:block;margin:10px 0;font-size:13px}textarea{display:block;width:100%;border-radius:10px;background:#111925;padding:14px;resize:vertical;min-height:140px;border:1px solid #48576d;font:14px/1.5 Consolas,monospace}
+.columns{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:20px}label{min-width:0;font-weight:600}
+.stats div{flex:1;min-width:115px}b{display:block;font:600 28px/1.4 Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left;margin-top:14px}td,th{padding:11px 5px;border-top:1px solid #364356;overflow-wrap:anywhere}th{font-size:13px;color:#becbe2}td:first-child{font-family:Consolas,monospace}td:last-child{min-width:74px}td{vertical-align:top}td small{display:block} .bar{height:6px;background:#303d53;border-radius:6px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}#status{color:var(--accent);margin:8px 0}#status.error{color:#ffacac}footer{font-size:13px}meter{display:block;width:100%;accent-color:var(--accent)}
+@media(max-width:640px){main{padding:20px 12px}section{padding:15px}.columns{grid-template-columns:1fr}button{padding:8px 10px}nav{gap:8px}h1{margin-top:20px}}
+</style>
+<main><header><strong>☾　Moonledger</strong><small>离线工具　/　数据留在本页</small></header>
+<h1>会话用了多少 Token？</h1>
+<p>选取 Codex 会话 JSONL，按每份日志最后的有效累计值统计。结果不代表剩余额度或账单。</p>
+<section><div class="columns"><label>会话日志 · 可多选<input id="files" type="file" accept=".jsonl,.ndjson" multiple></label></div>
+<nav><div><button id="run">统计用量</button><button id="demo">试用示例</button></div><button id="reset">清空</button></nav>
+</section>
+<div role="status" id="status"></div>
+<section id="report" hidden><nav><span>用量分布</span><button id="csv">下载 CSV ↓</button><button id="save">下载 JSON ↓</button></nav>
+<div class="stats"></div><table><thead></thead><tbody></tbody></table><small id="note"></small></section>
+<footer>支持 event_msg / token_count 累计快照。相同会话 ID 取末值最大的有效日志。合计上限 32 MiB。</footer>
+</main><script src="core.js"></script><script src="app.js"></script></html>

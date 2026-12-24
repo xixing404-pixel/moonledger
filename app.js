@@ -1,0 +1,117 @@
+'use strict';
+const $=id=>document.getElementById(id);
+let result=null;
+function clearReport(){
+  result=null;
+  $('report').hidden=true;
+  $('status').textContent='';
+  $('status').className='';
+  document.querySelector('tbody').replaceChildren();
+  document.querySelector('.stats').replaceChildren();
+}
+function show(stats,headers,rows,message,data){
+  clearReport();
+  result=data;
+  const statsBox=document.querySelector('.stats');
+  statsBox.replaceChildren();
+  for(const [label,num] of Object.entries(stats)){
+    const box=document.createElement('div'),value=document.createElement('b');
+    value.textContent=num.toLocaleString('zh-CN');
+    box.append(label,value);
+    statsBox.append(box);
+  }
+  const head=document.querySelector('thead');
+  head.replaceChildren();
+  const header=head.insertRow();
+  for(const label of headers){
+    const th=document.createElement('th');
+    th.textContent=label;
+    header.append(th);
+  }
+  const tbody=document.querySelector('tbody');
+  for(const values of rows.slice(0,500)){
+    const row=tbody.insertRow();
+    for(const value of values)row.insertCell().textContent=value;
+  }
+  $('note').textContent=rows.length>500?'仅显示前 500 行，下载报告可查看全部。':'';
+  $('status').textContent=message;
+  $('report').hidden=false;
+}
+async function attempt(work){
+  clearReport();
+  const controls=document.querySelectorAll('button,input,textarea');
+  controls.forEach(c=>c.disabled=true);
+  try{await work()}
+  catch(error){
+    clearReport();
+    $('status').textContent=error.message;
+    $('status').className='error';
+  }finally{controls.forEach(c=>c.disabled=false)}
+}
+$('save').onclick=()=>{
+  if(!result)return;
+  download('moonledger.json',JSON.stringify(result,null,2),'application/json');
+};
+const columns=['input_tokens','cached_input_tokens','output_tokens','reasoning_output_tokens'];
+$('csv').onclick=()=>{
+  if(!result)return;
+  const rows=result.rows.map(r=>[r.session,r.tokens,r.changes,...columns.map(k=>r.details[k])].join(','));
+  download('moonledger.csv',['session,total_tokens,changes,'+columns.join(','),...rows].join('\r\n'),'text/csv');
+};
+function download(name,text,type){
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(new Blob([text],{type}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+$('reset').onclick=()=>{
+  document.querySelectorAll('input,textarea').forEach(e=>e.value='');
+  clearReport();
+};
+
+function report(texts,example=false){
+  const data=summarize(texts);
+  const {rows,total,duplicates,invalid,ignored,resets}=data;
+  show({'累计 Token':total,'有效会话':rows.length,'重复文件':duplicates},
+    ['会话','累计 Token / 占比','变动次数'],rows.map(r=>['#'+r.session,r.tokens.toLocaleString(),r.changes]),
+    (example?'示例数据 · ':'')+(rows.length?'':'未识别到有效累计值。')+
+    '跳过 '+ignored+' 个空或不支持的文件，异常行 '+invalid+'，累计值回退 '+resets+' 次。',data);
+  document.querySelectorAll('tbody tr').forEach((tr,i)=>{
+    const row=rows[i], fraction=total?row.tokens/total:0;
+    const cell=tr.cells[1];
+    cell.append(' · '+(fraction*100).toFixed(1)+'%');
+    const bar=document.createElement('div');
+    bar.className='bar';
+    const fill=document.createElement('i');
+    fill.style.width=fraction*100+'%';
+    bar.append(fill);
+    cell.append(bar);
+    const parts=[];
+    columns.forEach((k,j)=>{
+      if(k in row.details)parts.push(['输入','其中缓存','输出','其中推理'][j]+' '+row.details[k].toLocaleString());
+    });
+    if(parts.length){
+      const hint=document.createElement('small');
+      hint.textContent=parts.join(' · ');
+      cell.append(hint);
+    }
+  });
+}
+$('files').onchange=clearReport;
+$('run').onclick=()=>attempt(async()=>{
+  const files=Array.from($('files').files);
+  if(!files.length)throw Error('请先选择会话日志。');
+  if(files.reduce((s,f)=>s+f.size,0)>32*1024**2)throw Error('合计超过 32 MiB，请分批查看。');
+  const texts=[];
+  for(const f of files)texts.push(await f.text());
+  report(texts);
+});
+$('demo').onclick=()=>attempt(()=>{
+  $('files').value='';
+  const session=(id,values)=>[JSON.stringify({type:'session_meta',payload:{id}}),
+    ...values.map(total_tokens=>JSON.stringify({type:'event_msg',payload:{type:'token_count',info:{total_token_usage:{total_tokens,input_tokens:total_tokens-100,cached_input_tokens:50,output_tokens:100,reasoning_output_tokens:20}}}}))].join('\n');
+  const a=session('demoA',[500,2000,2000,3210]);
+  report([a,session('demoB',[250,900]),a],true);
+});
+
