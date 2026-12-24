@@ -1,5 +1,7 @@
 # Moonledger · 会话用量
 
+[在线体验 · Try the demo](https://xixing404-pixel.github.io/moonledger/) · 数据在浏览器内处理，敏感内容建议使用离线版。
+
 在本地查看 Codex JSONL 会话日志的累计 Token。解压后直接打开 **index.html**，无需服务器或第三方依赖。
 
 1. 点「试用示例」。合成数据包含两份不同会话和一份重复日志，合计 4,110 Token。

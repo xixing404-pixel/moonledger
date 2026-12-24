@@ -115,3 +115,6 @@ $('demo').onclick=()=>attempt(()=>{
   report([a,session('demoB',[250,900]),a],true);
 });
 
+
+// Show a synthetic report on the hosted page only.
+if(location.protocol==='https:' && !$('files').files.length)$('demo').click();
