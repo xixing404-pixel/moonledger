@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN" translate="no"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="description" content="在本地浏览器统计 Codex 会话的 Token 用量，查看合成示例，导出 CSV 和 JSON。"><title>Moonledger · 会话用量</title>
 <style>
@@ -15,8 +15,8 @@ button:disabled{opacity:.48;cursor:default}button:hover:enabled{border-color:var
 table{border-collapse:collapse;width:100%;text-align:left;margin-top:14px}td,th{padding:11px 5px;border-top:1px solid #364356;overflow-wrap:anywhere}th{font-size:13px;color:#becbe2}td:first-child{font-family:Consolas,monospace}td:last-child{min-width:74px}td{vertical-align:top}td small{display:block} .bar{height:6px;background:#303d53;border-radius:6px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}#status{color:var(--accent);margin:8px 0}#status.error{color:#ffacac}footer{font-size:13px}meter{display:block;width:100%;accent-color:var(--accent)}
 @media(max-width:640px){main{padding:20px 12px}section{padding:15px}.columns{grid-template-columns:1fr}button{padding:8px 10px}nav{gap:8px}h1{margin-top:20px}}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.eyebrow{margin-top:28px;letter-spacing:1px;color:var(--accent);font:13px monospace}h1{margin-top:6px}.stats{margin:18px 0}.stats div{background:#121c28;padding:14px;border-radius:12px}#status{font-size:14px}.bar{height:9px}.bar i{background:linear-gradient(90deg,#5cb9ac,#a0ebd4)}footer{padding-bottom:18px}strong{font-size:24px}
-</style>
-<main><header><strong>☾　Moonledger</strong><small><a href="https://github.com/xixing404-pixel/moonledger">GitHub ↗</a></small></header>
+#language{font:600 14px system-ui;padding:8px 13px}html[lang=en] .swatch{gap:5px}html[lang=en] .swatch label{font-size:13px}html[lang=en] .hex{width:80px;padding:5px}html[lang=en] .swatch output{width:63px}@media(max-width:420px){html[lang=en] .swatch label{font-size:12px}html[lang=en] .swatch output{width:54px;font-size:11px}html[lang=en] button{font-size:13px}html[lang=en] .stats div{min-width:100px}}</style>
+<main><header><strong>☾　Moonledger</strong><button type="button" id="language" translate="no">English</button><small><a href="https://github.com/xixing404-pixel/moonledger">GitHub ↗</a></small></header>
 <div class="eyebrow">02　/　CODEX TOKEN REPORT</div><h1>会话用了多少 Token？</h1>
 <p>下方是合成示例。选择自己的 JSONL 后，日志只在当前浏览器中读取。<br>统计采用会话末次累计值，不能推算剩余额度或账单。</p>
 <section><div class="columns"><label>选择会话日志 · 可多选<input id="files" type="file" accept=".jsonl,.ndjson" multiple></label></div>
